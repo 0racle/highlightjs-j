@@ -37,22 +37,25 @@ export default function(hljs) {
       { match: /\b(catcht|continue|do|else|elseif)\./ },
       { match: /\b(end|fcase|for|if|return|select)\./ },
       { match: /\b(throw|trap|try|while|whilst)\./ },
-      { match: /\b(for|goto|label)_(?=[^.]+)/ },
-      { match: /(?<=\b(for|goto|label)_[^.]+)\./ },
+      {
+        match: [
+          /\b(?:for|goto|label)_/,
+          /[A-Za-z][A-Za-z0-9]*/,
+          /\./
+        ],
+        scope: { 1: ctrl, 3: ctrl }
+      },
     ]
   };
 
   const J_NUMBER_BASED = {
-    scope: number,
     relevance: 0,
-    match: /_?\.?\d+(?=b\S+)/,
-    contains: [
-      {
-        begin: /(?<=_?\d+)b/, end: /[_0-9a-z]+/,
-        scope: type,
-        endScope: number,
-      }
-    ]
+    match: [
+      /_?\.?\d+/,
+      /b/,
+      /[_0-9a-z]+/
+    ],
+    scope: { 1: number, 2: type, 3: number }
   };
 
   const J_NUMBER = {
@@ -144,7 +147,7 @@ export default function(hljs) {
       { match: /\{::/ },
       { match: /[;=!]/ },
       { match: /[-+*<>#$%|,][.:]?/ },
-      { match: /(?<!\{)\{(?!\{)[.:]?/ }, // single '{'
+      { match: /\{(?!\{(?![.:]))[.:]?/ },
       { match: /\}[.:]/ },
       { match: /~[.:]/ },
       { match: /\^\.?/ },
@@ -162,20 +165,17 @@ export default function(hljs) {
   };
 
   const J_OP_RANK = {
-    scope: conj,
-    match: /"(?=(\s*_?([0-9]+x?)?){1,3})/,
-    contains: [
-      {
-        scope: rank,
-        match: /(?<=")(\s*_?([0-9]+x?)?){1,3}/,
-      }
-    ]
+    match: [
+      /"/,
+      /\s*(?:_?\d+x?|_)(?:\s+(?:_?\d+x?|_)){0,2}/
+    ],
+    scope: { 1: conj, 2: rank }
   };
 
   const J_OP_ADVERB = {
     scope: adverb,
     variants: [
-      { match: /(?<!\})\}(?!\})/ }, // single '}'
+      { match: /\}(?!\}(?![.:]))/ },
       { match: /~/ },
       { match: /\/(\.\.?)?/ },
       { match: /\b[bfM]\./ },
