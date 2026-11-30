@@ -37,34 +37,37 @@ export default function(hljs) {
       { match: /\b(catcht|continue|do|else|elseif)\./ },
       { match: /\b(end|fcase|for|if|return|select)\./ },
       { match: /\b(throw|trap|try|while|whilst)\./ },
-      { match: /\b(for|goto|label)_(?=[^.]+)/ },
-      { match: /(?<=\b(for|goto|label)_[^.]+)\./ },
+      {
+        match: [
+          /\b(?:for|goto|label)_/,
+          /[A-Za-z][A-Za-z0-9]*/,
+          /\./
+        ],
+        scope: { 1: ctrl, 3: ctrl }
+      },
     ]
   };
 
   const J_NUMBER_BASED = {
-    scope: number,
     relevance: 0,
-    match: /_?\.?\d+(?=b\S+)/,
-    contains: [
-      {
-        begin: /(?<=_?\d+)b/, end: /[_0-9a-z]+/,
-        scope: type,
-        endScope: number,
-      }
-    ]
+    match: [
+      /_?\.?\d+/,
+      /b/,
+      /[_0-9a-z]+/
+    ],
+    scope: { 1: number, 2: type, 3: number }
   };
 
   const J_NUMBER = {
     scope: number,
     relevance: 0,
     variants: [
-      { match: /_?\.?\d+(?!:)(?=[_\.0-9Eac-z]*)/ },
+      { match: /_?\.?\d+(?!:)(?=[_.0-9Eac-z]*)/ },
       { match: /(?!\d)\.?(?=x_?\d)/ },
     ],
     contains: [
      {
-       match: /(a[rd]|[Eejprx])/,
+       match: /(a[rd]|fq\b|[Eejprx])/,
        scope: type,
        endScope: number,
      }
@@ -77,7 +80,7 @@ export default function(hljs) {
   }
 
   const J_UNPACK = {
-    begin: /'(?=(`?\s*[a-zA-Z][a-zA-Z0-9_]*)+\s*'\s=[.:])/,
+    begin: /'(?=[\s`]*[a-zA-Z][a-zA-Z0-9_]*(?:[\s]+[a-zA-Z][a-zA-Z0-9_]*)*[\s]*'\s*=[.:])/,
     end: /'/,
     beginScope: id, endScope: id,
     contains: [
@@ -86,7 +89,7 @@ export default function(hljs) {
   };
 
   const J_UNPACK_NESTED = {
-    begin: /'(?=(`?\s*[a-zA-Z][a-zA-Z0-9_]*)+\s*'\s=[.:])/,
+    begin: /'(?=[\s`]*[a-zA-Z][a-zA-Z0-9_]*(?:[\s]+[a-zA-Z][a-zA-Z0-9_]*)*[\s]*'\s*=[.:])/,
     end: /'/,
     contains: [
       J_NOUN_PARAM,
@@ -143,8 +146,8 @@ export default function(hljs) {
       { match: /;:/ },
       { match: /\{::/ },
       { match: /[;=!]/ },
-      { match: /[-+*<>#$%|,][.:]?/ },
-      { match: /(?<!\{)\{(?!\{)[.:]?/ }, // single '{'
+      { match: /[-+*<>#%|,][.:]?/ },
+      { match: /\{(?!\{(?![.:]))[.:]?/ },
       { match: /\}[.:]/ },
       { match: /~[.:]/ },
       { match: /\^\.?/ },
@@ -157,30 +160,29 @@ export default function(hljs) {
       { match: /\b[ipqsuxZ]:/ },
       { match: /_?[0-9]:/ },
       { match: /"[.:]/ },
+      { match: /\$(?!::)[.:]?/ },
     ],
     relevance: 3,
   };
 
   const J_OP_RANK = {
-    scope: conj,
-    match: /"(?=(\s*_?([0-9]+x?)?){1,3})/,
-    contains: [
-      {
-        scope: rank,
-        match: /(?<=")(\s*_?([0-9]+x?)?){1,3}/,
-      }
-    ]
+    match: [
+      /"/,
+      /\s*(?:_?\d+x?|_)(?:\s+(?:_?\d+x?|_)){0,2}/
+    ],
+    scope: { 1: conj, 2: rank }
   };
 
   const J_OP_ADVERB = {
     scope: adverb,
     variants: [
-      { match: /(?<!\})\}(?!\})/ }, // single '}'
+      { match: /\}(?!\}(?![.:]))/ },
       { match: /~/ },
       { match: /\/(\.\.?)?/ },
       { match: /\b[bfM]\./ },
       { match: /\]:/ },
       { match: /\\\.?/ },
+      { match: /\$::/ },
     ]
   };
 
@@ -289,7 +291,7 @@ export default function(hljs) {
       J_CONTROL,
       ...J_SYNTAX,
       J_STRING,
-      // J_UNPACK,
+      J_UNPACK,
     ],
   };
 
@@ -312,7 +314,7 @@ export default function(hljs) {
       J_CONTROL,
       ...J_SYNTAX,
       J_STRING_NESTED,
-      // J_UNPACK_NESTED,
+      J_UNPACK_NESTED,
     ],
     relevance: 4,
   };
@@ -331,21 +333,21 @@ export default function(hljs) {
       J_CONTROL,
       ...J_SYNTAX,
       J_STRING,
-      // J_UNPACK,
+      J_UNPACK,
     ],
     relevance: 4,
   };
 
   const J_DDEF_VERB_MULTI = {
     begin: [
-      /\{\{/,
+      /\{\{(?!\.)/,
       /(\)[mdvacn*])?/
     ],
     beginScope: {
       1: id, 
       2: id,
     },
-    end: /\}\}/,
+    end: /\}\}(?![.:])/,
     endScope: id,
     contains: [
       'self',
@@ -353,7 +355,7 @@ export default function(hljs) {
       J_VERB_PARAM,
       J_CONTROL,
       ...J_SYNTAX,
-      // J_UNPACK_NESTED,
+      J_UNPACK_NESTED,
       J_STRING,
     ]
   };
@@ -370,7 +372,7 @@ export default function(hljs) {
       J_DDEF_NOUN_INLINE,
       J_DDEF_VERB_MULTI,
       ...J_SYNTAX,
-      // J_UNPACK,
+      J_UNPACK,
       J_STRING,
     ]
   };
