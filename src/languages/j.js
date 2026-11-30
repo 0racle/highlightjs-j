@@ -62,12 +62,12 @@ export default function(hljs) {
     scope: number,
     relevance: 0,
     variants: [
-      { match: /_?\.?\d+(?!:)(?=[_\.0-9Eac-z]*)/ },
+      { match: /_?\.?\d+(?!:)(?=[_.0-9Eac-z]*)/ },
       { match: /(?!\d)\.?(?=x_?\d)/ },
     ],
     contains: [
      {
-       match: /(a[rd]|[Eejprx])/,
+       match: /(a[rd]|fq\b|[Eejprx])/,
        scope: type,
        endScope: number,
      }
@@ -146,7 +146,7 @@ export default function(hljs) {
       { match: /;:/ },
       { match: /\{::/ },
       { match: /[;=!]/ },
-      { match: /[-+*<>#$%|,][.:]?/ },
+      { match: /[-+*<>#%|,][.:]?/ },
       { match: /\{(?!\{(?![.:]))[.:]?/ },
       { match: /\}[.:]/ },
       { match: /~[.:]/ },
@@ -160,6 +160,7 @@ export default function(hljs) {
       { match: /\b[ipqsuxZ]:/ },
       { match: /_?[0-9]:/ },
       { match: /"[.:]/ },
+      { match: /\$(?!::)[.:]?/ },
     ],
     relevance: 3,
   };
@@ -181,6 +182,7 @@ export default function(hljs) {
       { match: /\b[bfM]\./ },
       { match: /\]:/ },
       { match: /\\\.?/ },
+      { match: /\$::/ },
     ]
   };
 
@@ -338,14 +340,14 @@ export default function(hljs) {
 
   const J_DDEF_VERB_MULTI = {
     begin: [
-      /\{\{/,
+      /\{\{(?!\.)/,
       /(\)[mdvacn*])?/
     ],
     beginScope: {
       1: id, 
       2: id,
     },
-    end: /\}\}/,
+    end: /\}\}(?![.:])/,
     endScope: id,
     contains: [
       'self',
